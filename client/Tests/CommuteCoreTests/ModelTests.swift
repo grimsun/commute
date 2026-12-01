@@ -57,6 +57,7 @@ final class ModelTests: XCTestCase {
         var profile = CommuteProfile.default
         profile.homeStationMinutes = 12
         profile.stationSafetyBufferMinutes = 4
+        profile.preferredServices = [.limited, .express]
         let date = Calendar.caltrain.date(from: DateComponents(year: 2026, month: 10, day: 19, hour: 14, minute: 5))!
         let route = StationRoute(originStationID: "palo_alto", destinationStationID: "hillsdale")
 
@@ -65,6 +66,7 @@ final class ModelTests: XCTestCase {
         XCTAssertEqual(schedule.home.coordinate, StationCatalog.station(id: "palo_alto")?.coordinate)
         XCTAssertEqual([schedule.homeStationMinutes, schedule.stationSafetyBufferMinutes, schedule.prepLeadTimeMinutes], [0, 0, 0])
         XCTAssertEqual(schedule.morningTargetLeave, TimeOfDay(hour: 14, minute: 5))
+        XCTAssertEqual(schedule.preferredServices, Set(TrainService.allCases), "the schedule shows every train type")
     }
 
     func testDrivingDirectionsLinks() throws {

@@ -49,6 +49,8 @@ extension CommuteProfile {
         result.workStationMinutes = 0
         result.stationSafetyBufferMinutes = 0
         result.prepLeadTimeMinutes = 0
+        // The timetable lists every train; Settings' train types are for commuting.
+        result.preferredServices = Set(TrainService.allCases)
         result.morningTargetLeave = TimeOfDay(date: date)
         result.eveningTargetLeave = TimeOfDay(date: date)
         // Any day has a schedule; the target stays on `date`.
