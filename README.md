@@ -46,7 +46,7 @@ Commute works backwards from the train, using how long *you* take to get to the 
 | 🚲 **Bike or walk** | Your door-to-platform minutes for each end, with an Apple Maps estimate to start from. Shows when you'll actually reach the door. |
 | 📅 **Real timetable** | Downloads Caltrain's published schedule on first launch and keeps it on the phone. Refresh any time in Settings. |
 | 🚄 **Train types** | Local, Limited, Express, South County. Turn off the ones you'd never take, and they disappear from planning. |
-| 🗺️ **Map** | Your ride drawn along the real Caltrain track, the rest of the train's route faintly beyond it, and your train gliding along (its scheduled position, or live with the server). |
+| 🗺️ **Map** | Your ride drawn along the real Caltrain track, the rest of the train's route faintly beyond it, and your train gliding along, shifted by live delays. |
 | 🔁 **Both directions** | Follows the morning trip until four hours after your target, then the evening one; tap the arrow on the card to switch by hand. |
 | 🚗 **Car check** | Driving time against free-flow traffic, for days when the train isn't the answer. Tap for directions in Apple Maps, or hold for Google Maps. |
 | 🌦️ **Weather** | In Commute, four icons at the top show the weather when you leave home, get to work, leave work and get home; in Schedule, the next four hours at your station. Tap for temperatures, long press to open the Weather app. |
@@ -86,24 +86,53 @@ The app is built for two data sources:
   falling back to the timetable when it can't be reached. The code is in place; Settings offers only standalone for now.
 Everything runs on free APIs; no billing account anywhere.
 
-## Repository
+## Tech stack
 
-| Folder | What's inside |
-|---|---|
-| [`client/`](client/) | The iOS app and its Swift package: `CommuteCore` (planner, models, tested on macOS) and `CommuteKit` (MapKit + SwiftUI) |
-| [`server/`](server/) | The server: live Caltrain data and push notifications *(planned)* |
+- **iPhone:** Swift 6 · SwiftUI · Observation · MapKit · ActivityKit and WidgetKit (Live Activity) · UserNotifications · BackgroundTasks · Core Location · iOS 26.2
+- **Data:** Caltrain GTFS timetable and live feed · Open-Meteo forecasts · Apple Maps travel times, all free with no API keys
+- **Server** *(planned)*: Python · 511.org GTFS-realtime · ntfy pushes
 
-## Getting started
+## Project layout
 
-```bash
-git clone git@github.com:grimsun/commute.git
-cd commute/client
-swift test                                  # planner and model tests
-open CommuteApp/CommuteApp.xcodeproj        # run on an iPhone simulator
+```
+client/        The iPhone app: an Xcode project and the Commute Swift package
+server/        The optional server: its planned API (not built yet)
+docs/          The pictures in this README
 ```
 
-Requires Xcode 26+ and iOS 17+. See [`client/README.md`](client/README.md) for the architecture
-and the debug launch arguments used to take the screenshots above.
+Inside `client/`:
+
+```
+Sources/CommuteCore/   Foundation only, tested on macOS: models, the planner, timetable parsing,
+                       weather and storage
+Sources/CommuteKit/    SwiftUI and Apple frameworks: the map, the bottom sheet, settings,
+                       notifications, location and the Live Activity
+Tests/                 CommuteCore tests, with a miniature GTFS feed as a fixture
+CommuteApp/            The Xcode app target and its widget extension (Lock Screen and
+                       Dynamic Island)
+```
+
+[`client/README.md`](client/README.md) covers the architecture, the planning rules, every card
+state and the debug launch arguments behind the screenshots.
+
+## Build and run
+
+Requires Xcode 26 or later. Open `client/CommuteApp/CommuteApp.xcodeproj` and run the CommuteApp
+scheme, or from the shell:
+
+```sh
+cd client
+swift test                                            # planner, timetable and weather tests, no simulator needed
+xcodebuild -project CommuteApp/CommuteApp.xcodeproj -scheme CommuteApp \
+  -destination 'platform=iOS Simulator,name=iPhone 17 Pro' build   # build for a simulator
+```
+
+The first launch downloads Caltrain's timetable. Add your home and work addresses in Settings to
+turn on Commute mode and alerts.
+
+## License
+
+[MIT](LICENSE)
 
 ---
 
