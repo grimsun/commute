@@ -8,11 +8,9 @@ A Caltrain commute planner for people who bike (or walk) to the station.
 It picks your train, counts down to when you need to be out the door, and
 rolls you onto the next train when you miss one.
 
-<img src="docs/screenshots/on-track.png" width="260" alt="You're on track: leave in 37 minutes for Express 506">
-&nbsp;
-<img src="docs/screenshots/leave-now.png" width="260" alt="Leave now: too late in 3 minutes">
-&nbsp;
-<img src="docs/screenshots/next-train.png" width="260" alt="Too late for the 7:20, rolled to Local 110, with its stops and the upcoming trains">
+<img src="docs/screenshots/on-track.png" width="32%" alt="You're on track: leave in 37 minutes for Express 506">
+<img src="docs/screenshots/leave-now.png" width="32%" alt="Leave now: too late in 3 minutes">
+<img src="docs/screenshots/next-train.png" width="32%" alt="Too late for the 7:20, rolled to Local 110, with its stops and the upcoming trains">
 
 </div>
 
@@ -57,11 +55,9 @@ Commute works backwards from the train, using how long *you* take to get to the 
 | ⚙️ **All 31 stations** | Pick an address and the nearest station is selected; override it if you ride to a faster stop. |
 
 <div align="center">
-<img src="docs/screenshots/evening.png" width="260" alt="Evening commute: on the train home, next stop and arrival">
-&nbsp;
-<img src="docs/screenshots/schedule.png" width="260" alt="Schedule mode on a Saturday: next trains from Palo Alto to San Francisco">
-&nbsp;
-<img src="docs/screenshots/settings.png" width="260" alt="Settings: train data, places, stations, travel times">
+<img src="docs/screenshots/evening.png" width="32%" alt="Evening commute: on the train home, next stop and arrival">
+<img src="docs/screenshots/schedule.png" width="32%" alt="Schedule mode on a Saturday: next trains from Palo Alto to San Francisco">
+<img src="docs/screenshots/settings.png" width="32%" alt="Settings: train data, places, stations, travel times">
 </div>
 
 ## How it fits together
