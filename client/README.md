@@ -36,6 +36,8 @@ services when the data source changes.
 - `Sources/CommuteKit/`: Apple-platform layer, re-exports `CommuteCore`
   - `MapKit/`: car ETAs and travel-time estimates from Apple Maps
   - `Notifications/`: local leave alerts
+  - `Location/`: noticing that you left home or work
+  - `LiveActivity/`: starts and updates the Lock Screen countdown
   - `Presentation/`: `CommuteViewModel`, the map, the map controls, the bottom sheet (`PlanPanel` with `HeroCard`, `UpcomingTrainsCard`, `StopList`, `CarCard`; `ChangeSchedule` paces its redraws), settings, address search
 - `Tests/CommuteCoreTests/`: planner, timetable (with a miniature GTFS fixture), services, alerts
 - `CommuteApp/`: the Xcode app target; `CommuteAppApp.swift` wires the implementations
