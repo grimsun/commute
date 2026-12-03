@@ -30,13 +30,25 @@ public struct DashboardView: View {
     /// Set while the sheet is moving anyway (launch, settling at collapsed): the next measurement
     /// may shrink the height too, so a card that was briefly taller doesn't leave a gap.
     @State private var refitsOnMeasure = true
-    /// Fits the train line and times.
-    @State private var compactHeight: CGFloat = 150
+    /// Fits the train line and times. Remembered too: the map is framed to it under the launch
+    /// screen, before the sheet exists to measure it.
+    @State private var compactHeight: CGFloat = {
+        let saved = UserDefaults.standard.double(forKey: compactHeightKey)
+        return saved > 0 ? saved : 150
+    }()
+    private static let compactHeightKey = "commute.compactHeight.v1"
     /// The sheet settles at its smallest detent while presenting, so compact joins afterwards.
     @State private var allowsCompact = false
     @State private var recenterRequest = 0
     /// The home indicator's strip: the floating sheet's detents start above it.
     @State private var bottomSafeArea: CGFloat = 0
+    /// The launch screen stays up until the first plan is ready, then fades as the sheet rises,
+    /// so the map, sheet and card appear once and complete.
+    @State private var isLaunching = true
+    @State private var showsSheet = false
+    /// Longest the launch screen waits: the very first launch downloads the timetable, and the
+    /// sheet has its own loading card for that.
+    private static let launchTimeout: Duration = .seconds(4)
     private let showsSettingsOnLaunch: Bool
 
     public init(viewModel: CommuteViewModel, panelSize: PanelSize = .collapsed, showsSettings: Bool = false) {
@@ -121,6 +133,30 @@ public struct DashboardView: View {
         }
     }
 
+    /// The first plan (or why there is none) is ready to show.
+    private var isContentReady: Bool {
+        viewModel.isLoaded && (viewModel.plan != nil || viewModel.errorMessage != nil)
+    }
+
+    /// Fades the launch screen and brings up the sheet.
+    private func finishLaunch() {
+        guard isLaunching else { return }
+        withAnimation(.easeOut(duration: 0.35)) {
+            isLaunching = false
+        }
+        showsSheet = true
+        // Wait for the sheet's presentation to settle, or it resets to the first detent.
+        Task {
+            try? await Task.sleep(for: .milliseconds(500))
+            allowsCompact = true
+            panel = initialPanel
+            allowRefit()
+            if showsSettingsOnLaunch {
+                isSettingsPresented = true
+            }
+        }
+    }
+
     public var body: some View {
         CommuteMapView(
             profile: viewModel.routeProfile,
@@ -154,7 +190,13 @@ public struct DashboardView: View {
             .padding(.horizontal, 16)
             .padding(.top, 4)
         }
-        .sheet(isPresented: .constant(true)) {
+        .overlay {
+            if isLaunching {
+                LaunchSplash()
+                    .transition(.opacity)
+            }
+        }
+        .sheet(isPresented: $showsSheet) {
             PlanPanel(viewModel: viewModel, panel: panel, onOpenSettings: {
                 isSettingsPresented = true
             }, onRefresh: {
@@ -162,7 +204,10 @@ public struct DashboardView: View {
             }, onCollapsedHeightChange: { contentHeight, isPlaceholder, mode in
                 fitCollapsed(contentHeight: contentHeight, isPlaceholder: isPlaceholder, mode: mode)
             }, onCompactHeightChange: { contentHeight in
-                compactHeight = (contentHeight - 16).rounded()
+                let height = (contentHeight - 16).rounded()
+                guard height != compactHeight else { return }
+                compactHeight = height
+                UserDefaults.standard.set(Double(height), forKey: Self.compactHeightKey)
             }, onPickTrain: {
                 // Show the picked train in the next-train card.
                 panel = .collapsed
@@ -195,17 +240,16 @@ public struct DashboardView: View {
             appearance.apply()
         }
         #endif
-        .onChange(of: viewModel.isLoaded) { _, loaded in
-            guard loaded else { return }
-            // Wait for the sheet's presentation to settle, or it resets to the first detent.
+        .task {
+            try? await Task.sleep(for: Self.launchTimeout)
+            finishLaunch()
+        }
+        .onChange(of: isContentReady) { _, ready in
+            guard ready else { return }
+            // A moment for the map's first tiles to draw under the launch screen.
             Task {
-                try? await Task.sleep(for: .milliseconds(500))
-                allowsCompact = true
-                panel = initialPanel
-                allowRefit()
-            }
-            if showsSettingsOnLaunch {
-                isSettingsPresented = true
+                try? await Task.sleep(for: .milliseconds(400))
+                finishLaunch()
             }
         }
         // The address notice comes or goes, so the card's height changes.
@@ -229,6 +273,19 @@ public struct DashboardView: View {
                 Task { await viewModel.becameActive(fromBackground: previous == .background) }
             }
         }
+    }
+}
+
+/// The system launch screen's picture (`UILaunchScreen` in the app's Info.plist), kept up in the
+/// app while it loads, so the hand-off from iOS is seamless.
+private struct LaunchSplash: View {
+    var body: some View {
+        ZStack {
+            Color("LaunchBackground", bundle: .main)
+            Image("LaunchIcon", bundle: .main)
+                .accessibilityLabel("Commute")
+        }
+        .ignoresSafeArea()
     }
 }
 
