@@ -104,7 +104,7 @@ services when the data source changes.
   leave time whose ways to and from the stations are both dry (inside the forecast, not past its end) shows as
   "Stay dry on Express 510 · leave by 8:12 AM"; a tap pins it. The rain note in the alert names it too.
 - Settings → Appearance: System (default), Light or Dark, applied to the whole window.
-- Launch: iOS's launch screen (the icon on brown) stays up in the app until the first plan is ready, at most
+- Launch: iOS's launch screen (the icon on oat) stays up in the app until the first plan is ready, at most
   4 seconds, then fades as the sheet rises over a map already framed to the route.
 - The driving card shows driving now and how the traffic is. Tap it
   for driving directions in Apple Maps; touch and hold to choose Google Maps instead.
