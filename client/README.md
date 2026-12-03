@@ -27,10 +27,10 @@ services when the data source changes.
 ### Layout
 
 - `Sources/CommuteCore/`: Foundation-only, tested on macOS
-  - `Models/`: stations (Caltrain GTFS ids), train types, profile, data-source settings, plan
+  - `Models/`: stations (Caltrain GTFS ids), train types, profile, data-source settings, plan, Caltrain time
   - `Planning/`: `CommutePlanner` (train + get ready / leave / too late), `CommuteWindow` (which trip and mode is current), `ManualOverride` (a mode or direction switched by hand, until the automatic one changes), `TripRecord` (trips under way, their train, when they're over), `DepartureDetection`, `LeaveAlertPlanner`
   - `Timetable/`: ZIP reader, CSV and GTFS parsing, `Timetable` queries, `TimetableStore` (memory + disk cache, download on first use)
-  - `Providers/`: provider protocols, timetable / server / fallback providers, `CommuteServices` factory, fixed and sample providers for tests and previews
+  - `Providers/`: provider protocols, timetable / server / fallback providers, Caltrain's live feed, the `CommuteServices` factory; `Samples/` has fixed and sample providers for tests and previews
   - `Storage/`: profile persistence, the trip log behind `TripRecord`
   - `Weather/`: `OpenMeteoWeather` (hourly forecasts), `WeatherForecast` (rain, sky, temperature), `WeatherMoment` (the day's four moments outside), `RainWarning` (rain on a trip's ways to and from its stations)
 - `Sources/CommuteKit/`: Apple-platform layer, re-exports `CommuteCore`
@@ -38,7 +38,13 @@ services when the data source changes.
   - `Notifications/`: local leave alerts
   - `Location/`: noticing that you left home or work
   - `LiveActivity/`: starts and updates the Lock Screen countdown
-  - `Presentation/`: `CommuteViewModel`, the map, the map controls, the bottom sheet (`PlanPanel` with `HeroCard`, `UpcomingTrainsCard`, `StopList`, `CarCard`; `ChangeSchedule` paces its redraws), settings, address search
+  - `Presentation/`
+    - `ViewModel/`: `CommuteViewModel` (state, launch, refresh) with an extension per concern: selection (mode, direction, picks), trips, weather, alerts, settings
+    - `Dashboard/`: `DashboardView` (map + bottom sheet), `MapControls`, `PlanPanel` (the sheet's content)
+    - `Cards/`: `HeroCard`, `UpcomingTrainsCard`, `StopList`, `CarCard`, `RainNotice`, `WeatherStrip`
+    - `Map/`: `CommuteMapView`
+    - `Settings/`: `SettingsView`, address search
+    - `Common/`: theme, `Format`, `ChangeSchedule` (paces countdown redraws)
 - `Tests/CommuteCoreTests/`: planner, timetable (with a miniature GTFS fixture), services, alerts
 - `CommuteApp/`: the Xcode app target; `CommuteAppApp.swift` wires the implementations
 - `CommuteApp/CommuteWidgets/`: widget extension with the Lock Screen / Dynamic Island Live Activity
