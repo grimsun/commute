@@ -63,7 +63,7 @@ struct HeroCard: View {
                     Label("No train to plan for", systemImage: "tram.fill")
                         .font(.headline)
                     Text(isSchedule
-                         ? "No more trains between these stations for now. Check Settings → Train types."
+                         ? "No more trains between these stations for now."
                          : "Nothing left that matches your target time and train types. Long-press a train in the list to pin it, or check Settings → Train types.")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
