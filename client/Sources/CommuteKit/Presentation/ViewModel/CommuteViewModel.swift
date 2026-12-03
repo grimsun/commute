@@ -102,15 +102,16 @@ public final class CommuteViewModel {
 
     /// Schedule mode's stations: the last ones looked up, else the current commute's.
     public var scheduleRoute: StationRoute {
-        profile.scheduleRoute ?? StationRoute(
-            originStationID: profile.originStationID(for: direction),
-            destinationStationID: profile.destinationStationID(for: direction)
-        )
+        profile.scheduleRoute ?? commuteRoute
     }
 
     /// The stations on screen.
     public var route: StationRoute {
-        mode == .schedule ? scheduleRoute : StationRoute(
+        mode == .schedule ? scheduleRoute : commuteRoute
+    }
+
+    private var commuteRoute: StationRoute {
+        StationRoute(
             originStationID: profile.originStationID(for: direction),
             destinationStationID: profile.destinationStationID(for: direction)
         )
@@ -218,7 +219,7 @@ public final class CommuteViewModel {
 
     /// The current commute's train leaves within the live-data lead, or is under way.
     func isTripSoon(at date: Date) async -> Bool {
-        let planner = CommutePlanner(transit: services.transit, traffic: nil)
+        let planner = trainPlanner
         let active = CommuteWindow.activeDirection(profile: profile, now: date)
         guard let train = try? await planner.plan(profile: profile, direction: active, now: date).train?.train else { return false }
         return train.departureTime.timeIntervalSince(date) <= Self.liveDataLead && date < train.arrivalTime
@@ -315,8 +316,7 @@ public final class CommuteViewModel {
     /// Both commute directions (they also drive alerts, location and the Lock Screen) and the
     /// schedule stations. The schedule plan has no car or traffic lookups.
     func computePlans(at date: Date) async throws -> [PlanKey: CommutePlan] {
-        // Trains only; driving estimates are attached from `carEstimates`.
-        let planner = CommutePlanner(transit: services.transit, traffic: nil)
+        let planner = trainPlanner
         let profile = profile
         let picks = picks
         let scheduleDate = Calendar.caltrain.date(byAdding: .day, value: scheduleDayOffset, to: date) ?? date
@@ -404,6 +404,11 @@ public final class CommuteViewModel {
     public func missedOption(at date: Date) -> TrainOption? {
         guard mode == .commute, let missedTrain, missedTrain.direction == direction, date < missedTrain.until else { return nil }
         return missedTrain.option
+    }
+
+    /// Trains only; driving estimates are added separately (see `updateCarEstimates`).
+    var trainPlanner: CommutePlanner {
+        CommutePlanner(transit: services.transit, traffic: nil)
     }
 
     /// The view model's clock; views use it so countdowns agree with the plan.

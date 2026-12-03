@@ -32,7 +32,7 @@ extension CommuteViewModel {
         guard let departure = commutePlans[direction]?.train?.train.departureTime else { return }
         let day = DateKey.key(for: departure)
         guard weatherDay?.day != day || weatherDay?.profile != profile else { return }
-        let planner = CommutePlanner(transit: services.transit, traffic: nil)
+        let planner = trainPlanner
         var plans: [Direction: CommutePlan] = [:]
         for direction in Direction.allCases {
             let target = profile.targetLeave(for: direction).date(on: departure, calendar: .caltrain)
