@@ -22,8 +22,6 @@ public struct ZipArchive: Sendable {
     private let bytes: [UInt8]
     private let entries: [String: Entry]
 
-    public var entryNames: [String] { Array(entries.keys) }
-
     public init(data: Data) throws {
         let bytes = [UInt8](data)
         self.bytes = bytes

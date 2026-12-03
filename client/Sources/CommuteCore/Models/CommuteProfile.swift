@@ -223,3 +223,16 @@ public struct CommuteProfile: Codable, Equatable, Sendable {
         otherModeMinutes = try c.decodeIfPresent(StationMinutes.self, forKey: .otherModeMinutes)
     }
 }
+
+/// How the rider gets between a place and its station.
+public enum AccessMode: String, Codable, CaseIterable, Sendable {
+    case bike
+    case walk
+}
+
+/// The app's color scheme: the system's, or always light or dark.
+public enum Appearance: String, Codable, CaseIterable, Sendable {
+    case system
+    case light
+    case dark
+}
